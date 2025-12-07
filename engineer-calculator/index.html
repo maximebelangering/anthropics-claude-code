@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculatrice Ingénieur</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="calculator-container">
+        <header>
+            <h1>Calculatrice Ingénieur</h1>
+            <div class="mode-toggle">
+                <label class="toggle-label">
+                    <input type="checkbox" id="degRadToggle">
+                    <span class="toggle-text">DEG</span>
+                    <span class="toggle-text">RAD</span>
+                </label>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="calculator">Calculatrice</button>
+            <button class="tab-btn" data-tab="converter">Conversions</button>
+            <button class="tab-btn" data-tab="constants">Constantes</button>
+        </div>
+
+        <!-- Calculatrice principale -->
+        <div id="calculator" class="tab-content active">
+            <div class="display">
+                <div class="expression" id="expression"></div>
+                <input type="text" id="display" class="result" readonly value="0">
+            </div>
+
+            <div class="memory-buttons">
+                <button class="btn memory" onclick="memoryClear()">MC</button>
+                <button class="btn memory" onclick="memoryRecall()">MR</button>
+                <button class="btn memory" onclick="memoryAdd()">M+</button>
+                <button class="btn memory" onclick="memorySubtract()">M-</button>
+                <button class="btn memory" onclick="memoryStore()">MS</button>
+            </div>
+
+            <div class="scientific-buttons">
+                <button class="btn scientific" onclick="appendFunction('sin(')">sin</button>
+                <button class="btn scientific" onclick="appendFunction('cos(')">cos</button>
+                <button class="btn scientific" onclick="appendFunction('tan(')">tan</button>
+                <button class="btn scientific" onclick="appendFunction('asin(')">sin⁻¹</button>
+                <button class="btn scientific" onclick="appendFunction('acos(')">cos⁻¹</button>
+                <button class="btn scientific" onclick="appendFunction('atan(')">tan⁻¹</button>
+
+                <button class="btn scientific" onclick="appendFunction('log(')">log</button>
+                <button class="btn scientific" onclick="appendFunction('ln(')">ln</button>
+                <button class="btn scientific" onclick="appendFunction('exp(')">eˣ</button>
+                <button class="btn scientific" onclick="appendFunction('sqrt(')">√</button>
+                <button class="btn scientific" onclick="appendFunction('cbrt(')">∛</button>
+                <button class="btn scientific" onclick="appendOperator('^')">xʸ</button>
+
+                <button class="btn scientific" onclick="appendFunction('abs(')">|x|</button>
+                <button class="btn scientific" onclick="appendFunction('floor(')">⌊x⌋</button>
+                <button class="btn scientific" onclick="appendFunction('ceil(')">⌈x⌉</button>
+                <button class="btn scientific" onclick="appendFunction('factorial(')">n!</button>
+                <button class="btn scientific" onclick="append('π')">π</button>
+                <button class="btn scientific" onclick="append('e')">e</button>
+            </div>
+
+            <div class="basic-buttons">
+                <button class="btn operator" onclick="clearDisplay()">C</button>
+                <button class="btn operator" onclick="clearEntry()">CE</button>
+                <button class="btn operator" onclick="backspace()">⌫</button>
+                <button class="btn operator" onclick="appendOperator('/')">÷</button>
+
+                <button class="btn number" onclick="append('7')">7</button>
+                <button class="btn number" onclick="append('8')">8</button>
+                <button class="btn number" onclick="append('9')">9</button>
+                <button class="btn operator" onclick="appendOperator('*')">×</button>
+
+                <button class="btn number" onclick="append('4')">4</button>
+                <button class="btn number" onclick="append('5')">5</button>
+                <button class="btn number" onclick="append('6')">6</button>
+                <button class="btn operator" onclick="appendOperator('-')">−</button>
+
+                <button class="btn number" onclick="append('1')">1</button>
+                <button class="btn number" onclick="append('2')">2</button>
+                <button class="btn number" onclick="append('3')">3</button>
+                <button class="btn operator" onclick="appendOperator('+')">+</button>
+
+                <button class="btn number" onclick="toggleSign()">±</button>
+                <button class="btn number" onclick="append('0')">0</button>
+                <button class="btn number" onclick="append('.')">.</button>
+                <button class="btn equals" onclick="calculate()">=</button>
+            </div>
+
+            <div class="parentheses">
+                <button class="btn paren" onclick="append('(')">(</button>
+                <button class="btn paren" onclick="append(')')">)</button>
+            </div>
+        </div>
+
+        <!-- Conversions d'unités -->
+        <div id="converter" class="tab-content">
+            <div class="converter-section">
+                <h3>Longueur</h3>
+                <div class="converter-row">
+                    <input type="number" id="lengthValue" placeholder="Valeur">
+                    <select id="lengthFrom">
+                        <option value="m">Mètres (m)</option>
+                        <option value="km">Kilomètres (km)</option>
+                        <option value="cm">Centimètres (cm)</option>
+                        <option value="mm">Millimètres (mm)</option>
+                        <option value="in">Pouces (in)</option>
+                        <option value="ft">Pieds (ft)</option>
+                        <option value="mi">Miles (mi)</option>
+                    </select>
+                    <span>→</span>
+                    <select id="lengthTo">
+                        <option value="m">Mètres (m)</option>
+                        <option value="km">Kilomètres (km)</option>
+                        <option value="cm">Centimètres (cm)</option>
+                        <option value="mm">Millimètres (mm)</option>
+                        <option value="in">Pouces (in)</option>
+                        <option value="ft">Pieds (ft)</option>
+                        <option value="mi">Miles (mi)</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertLength()">Convertir</button>
+                    <span id="lengthResult" class="result-text"></span>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Masse</h3>
+                <div class="converter-row">
+                    <input type="number" id="massValue" placeholder="Valeur">
+                    <select id="massFrom">
+                        <option value="kg">Kilogrammes (kg)</option>
+                        <option value="g">Grammes (g)</option>
+                        <option value="mg">Milligrammes (mg)</option>
+                        <option value="lb">Livres (lb)</option>
+                        <option value="oz">Onces (oz)</option>
+                        <option value="t">Tonnes (t)</option>
+                    </select>
+                    <span>→</span>
+                    <select id="massTo">
+                        <option value="kg">Kilogrammes (kg)</option>
+                        <option value="g">Grammes (g)</option>
+                        <option value="mg">Milligrammes (mg)</option>
+                        <option value="lb">Livres (lb)</option>
+                        <option value="oz">Onces (oz)</option>
+                        <option value="t">Tonnes (t)</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertMass()">Convertir</button>
+                    <span id="massResult" class="result-text"></span>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Température</h3>
+                <div class="converter-row">
+                    <input type="number" id="tempValue" placeholder="Valeur">
+                    <select id="tempFrom">
+                        <option value="C">Celsius (°C)</option>
+                        <option value="F">Fahrenheit (°F)</option>
+                        <option value="K">Kelvin (K)</option>
+                    </select>
+                    <span>→</span>
+                    <select id="tempTo">
+                        <option value="C">Celsius (°C)</option>
+                        <option value="F">Fahrenheit (°F)</option>
+                        <option value="K">Kelvin (K)</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertTemp()">Convertir</button>
+                    <span id="tempResult" class="result-text"></span>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Pression</h3>
+                <div class="converter-row">
+                    <input type="number" id="pressureValue" placeholder="Valeur">
+                    <select id="pressureFrom">
+                        <option value="Pa">Pascal (Pa)</option>
+                        <option value="kPa">Kilopascal (kPa)</option>
+                        <option value="MPa">Mégapascal (MPa)</option>
+                        <option value="bar">Bar</option>
+                        <option value="psi">PSI</option>
+                        <option value="atm">Atmosphère (atm)</option>
+                    </select>
+                    <span>→</span>
+                    <select id="pressureTo">
+                        <option value="Pa">Pascal (Pa)</option>
+                        <option value="kPa">Kilopascal (kPa)</option>
+                        <option value="MPa">Mégapascal (MPa)</option>
+                        <option value="bar">Bar</option>
+                        <option value="psi">PSI</option>
+                        <option value="atm">Atmosphère (atm)</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertPressure()">Convertir</button>
+                    <span id="pressureResult" class="result-text"></span>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Énergie</h3>
+                <div class="converter-row">
+                    <input type="number" id="energyValue" placeholder="Valeur">
+                    <select id="energyFrom">
+                        <option value="J">Joules (J)</option>
+                        <option value="kJ">Kilojoules (kJ)</option>
+                        <option value="cal">Calories (cal)</option>
+                        <option value="kcal">Kilocalories (kcal)</option>
+                        <option value="Wh">Watt-heures (Wh)</option>
+                        <option value="kWh">Kilowatt-heures (kWh)</option>
+                        <option value="eV">Électron-volts (eV)</option>
+                    </select>
+                    <span>→</span>
+                    <select id="energyTo">
+                        <option value="J">Joules (J)</option>
+                        <option value="kJ">Kilojoules (kJ)</option>
+                        <option value="cal">Calories (cal)</option>
+                        <option value="kcal">Kilocalories (kcal)</option>
+                        <option value="Wh">Watt-heures (Wh)</option>
+                        <option value="kWh">Kilowatt-heures (kWh)</option>
+                        <option value="eV">Électron-volts (eV)</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertEnergy()">Convertir</button>
+                    <span id="energyResult" class="result-text"></span>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <h3>Puissance</h3>
+                <div class="converter-row">
+                    <input type="number" id="powerValue" placeholder="Valeur">
+                    <select id="powerFrom">
+                        <option value="W">Watts (W)</option>
+                        <option value="kW">Kilowatts (kW)</option>
+                        <option value="MW">Mégawatts (MW)</option>
+                        <option value="hp">Chevaux-vapeur (hp)</option>
+                        <option value="BTU/h">BTU/heure</option>
+                    </select>
+                    <span>→</span>
+                    <select id="powerTo">
+                        <option value="W">Watts (W)</option>
+                        <option value="kW">Kilowatts (kW)</option>
+                        <option value="MW">Mégawatts (MW)</option>
+                        <option value="hp">Chevaux-vapeur (hp)</option>
+                        <option value="BTU/h">BTU/heure</option>
+                    </select>
+                    <button class="btn convert-btn" onclick="convertPower()">Convertir</button>
+                    <span id="powerResult" class="result-text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Constantes physiques -->
+        <div id="constants" class="tab-content">
+            <div class="constants-grid">
+                <div class="constant-card" onclick="useConstant('299792458')">
+                    <div class="constant-symbol">c</div>
+                    <div class="constant-name">Vitesse de la lumière</div>
+                    <div class="constant-value">299 792 458 m/s</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('6.67430e-11')">
+                    <div class="constant-symbol">G</div>
+                    <div class="constant-name">Constante gravitationnelle</div>
+                    <div class="constant-value">6.67430 × 10⁻¹¹ m³/(kg·s²)</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('6.62607015e-34')">
+                    <div class="constant-symbol">h</div>
+                    <div class="constant-name">Constante de Planck</div>
+                    <div class="constant-value">6.62607015 × 10⁻³⁴ J·s</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('1.602176634e-19')">
+                    <div class="constant-symbol">e</div>
+                    <div class="constant-name">Charge élémentaire</div>
+                    <div class="constant-value">1.602176634 × 10⁻¹⁹ C</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('9.10938e-31')">
+                    <div class="constant-symbol">mₑ</div>
+                    <div class="constant-name">Masse de l'électron</div>
+                    <div class="constant-value">9.10938 × 10⁻³¹ kg</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('1.67262e-27')">
+                    <div class="constant-symbol">mₚ</div>
+                    <div class="constant-name">Masse du proton</div>
+                    <div class="constant-value">1.67262 × 10⁻²⁷ kg</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('6.02214076e23')">
+                    <div class="constant-symbol">Nₐ</div>
+                    <div class="constant-name">Nombre d'Avogadro</div>
+                    <div class="constant-value">6.02214076 × 10²³ mol⁻¹</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('1.380649e-23')">
+                    <div class="constant-symbol">k</div>
+                    <div class="constant-name">Constante de Boltzmann</div>
+                    <div class="constant-value">1.380649 × 10⁻²³ J/K</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('8.314462618')">
+                    <div class="constant-symbol">R</div>
+                    <div class="constant-name">Constante des gaz parfaits</div>
+                    <div class="constant-value">8.314462618 J/(mol·K)</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('8.854187817e-12')">
+                    <div class="constant-symbol">ε₀</div>
+                    <div class="constant-name">Permittivité du vide</div>
+                    <div class="constant-value">8.854187817 × 10⁻¹² F/m</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('1.25663706212e-6')">
+                    <div class="constant-symbol">μ₀</div>
+                    <div class="constant-name">Perméabilité du vide</div>
+                    <div class="constant-value">1.25663706212 × 10⁻⁶ H/m</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('9.80665')">
+                    <div class="constant-symbol">g</div>
+                    <div class="constant-name">Accélération gravitationnelle</div>
+                    <div class="constant-value">9.80665 m/s²</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('101325')">
+                    <div class="constant-symbol">atm</div>
+                    <div class="constant-name">Pression atmosphérique</div>
+                    <div class="constant-value">101 325 Pa</div>
+                </div>
+                <div class="constant-card" onclick="useConstant('5.670374419e-8')">
+                    <div class="constant-symbol">σ</div>
+                    <div class="constant-name">Constante de Stefan-Boltzmann</div>
+                    <div class="constant-value">5.670374419 × 10⁻⁸ W/(m²·K⁴)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h3>Historique</h3>
+            <div id="history" class="history-list"></div>
+            <button class="btn clear-history" onclick="clearHistory()">Effacer l'historique</button>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+</html>
