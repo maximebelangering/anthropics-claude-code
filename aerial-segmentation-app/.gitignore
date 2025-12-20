@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Model weights
+models/*.pth
+models/*.pt
+models/*.h5
+
+# Data
+data/*
+!data/.gitkeep
+examples/*
+!examples/.gitkeep
+
+# Outputs
+outputs/
+*.png
+*.jpg
+*.jpeg
+!examples/sample_*.png
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/
