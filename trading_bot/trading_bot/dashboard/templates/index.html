@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2333;
+            --border: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --green: #3fb950;
+            --red: #f85149;
+            --yellow: #d29922;
+            --purple: #bc8cff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .metric-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .metric-card .value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .metric-card .change {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .positive { color: var(--green); }
+        .negative { color: var(--red); }
+        .neutral { color: var(--text-secondary); }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover { background: rgba(88, 166, 255, 0.05); }
+
+        .signal-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .signal-buy { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+        .signal-sell { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+        .signal-hold { background: rgba(139, 148, 158, 0.15); color: var(--text-secondary); }
+
+        .chart-container {
+            width: 100%;
+            min-height: 350px;
+        }
+
+        .backtest-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .backtest-form input, .backtest-form select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .risk-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .risk-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Trading Bot Dashboard</h1>
+        <div class="status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Connecting...</span>
+            <span style="margin-left: 16px;" id="modeLabel">PAPER</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Key Metrics -->
+        <div class="metrics-grid" id="metricsGrid">
+            <div class="metric-card">
+                <div class="label">Portfolio Value</div>
+                <div class="value" id="portfolioValue">$--</div>
+                <div class="change" id="portfolioChange">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Cash</div>
+                <div class="value" id="cashValue">$--</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Daily P&L</div>
+                <div class="value" id="dailyPnl">$--</div>
+                <div class="change" id="dailyPnlPct">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Win Rate</div>
+                <div class="value" id="winRate">--%</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Total Trades</div>
+                <div class="value" id="totalTrades">--</div>
+            </div>
+            <div class="metric-card">
+                <div class="label">Drawdown</div>
+                <div class="value" id="drawdown">--%</div>
+                <div class="risk-bar"><div class="fill" id="drawdownBar" style="width: 0%; background: var(--green);"></div></div>
+            </div>
+        </div>
+
+        <!-- Positions & Signals -->
+        <div class="grid-2">
+            <div class="card">
+                <h2>Open Positions</h2>
+                <table>
+                    <thead>
+                        <tr><th>Symbol</th><th>Qty</th><th>Entry</th><th>Current</th><th>P&L</th></tr>
+                    </thead>
+                    <tbody id="positionsTable">
+                        <tr><td colspan="5" class="neutral">No open positions</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h2>Latest Signals</h2>
+                <table>
+                    <thead>
+                        <tr><th>Symbol</th><th>Signal</th><th>Score</th><th>Confidence</th></tr>
+                    </thead>
+                    <tbody id="signalsTable">
+                        <tr><td colspan="4" class="neutral">Waiting for signals...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Backtest Section -->
+        <div class="card" style="margin-bottom: 24px;">
+            <h2>Backtesting</h2>
+            <div class="backtest-form">
+                <input type="text" id="btSymbol" placeholder="Symbol (e.g. SPY)" value="SPY">
+                <select id="btDays">
+                    <option value="90">3 Months</option>
+                    <option value="180">6 Months</option>
+                    <option value="365" selected>1 Year</option>
+                    <option value="730">2 Years</option>
+                </select>
+                <button class="btn" id="runBacktest" onclick="runBacktest()">Run Backtest</button>
+            </div>
+            <div id="backtestResults" style="display:none; margin-bottom: 16px;">
+                <div class="metrics-grid" id="btMetrics"></div>
+            </div>
+            <div class="chart-container" id="equityChart"></div>
+        </div>
+
+        <!-- Recent Trades -->
+        <div class="card">
+            <h2>Recent Trades</h2>
+            <table>
+                <thead>
+                    <tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>P&L</th></tr>
+                </thead>
+                <tbody id="tradesTable">
+                    <tr><td colspan="6" class="neutral">No trades yet</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const REFRESH_MS = 30000;
+
+        function fmt(val, decimals = 2) {
+            if (val === undefined || val === null) return '--';
+            return Number(val).toFixed(decimals);
+        }
+
+        function fmtMoney(val) {
+            if (val === undefined || val === null) return '$--';
+            return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function pnlClass(val) {
+            if (val > 0) return 'positive';
+            if (val < 0) return 'negative';
+            return 'neutral';
+        }
+
+        function signalBadge(signal) {
+            if (!signal) return '<span class="signal-badge signal-hold">HOLD</span>';
+            const s = signal.toString().toUpperCase();
+            if (s.includes('BUY')) return `<span class="signal-badge signal-buy">${s}</span>`;
+            if (s.includes('SELL')) return `<span class="signal-badge signal-sell">${s}</span>`;
+            return `<span class="signal-badge signal-hold">${s}</span>`;
+        }
+
+        async function fetchJSON(url) {
+            try {
+                const res = await fetch(url);
+                return await res.json();
+            } catch (e) {
+                console.error('Fetch error:', url, e);
+                return null;
+            }
+        }
+
+        async function updateAccount() {
+            const data = await fetchJSON('/api/account');
+            if (!data || data.error) {
+                document.getElementById('statusText').textContent = 'Disconnected';
+                document.getElementById('statusDot').style.background = 'var(--red)';
+                return;
+            }
+
+            document.getElementById('statusText').textContent = 'Live';
+            document.getElementById('statusDot').style.background = 'var(--green)';
+
+            document.getElementById('portfolioValue').textContent = fmtMoney(data.portfolio_value);
+            document.getElementById('cashValue').textContent = fmtMoney(data.cash);
+
+            const pnl = data.daily_pnl || 0;
+            const pnlPct = data.daily_pnl_pct || 0;
+            document.getElementById('dailyPnl').textContent = fmtMoney(pnl);
+            document.getElementById('dailyPnl').className = 'value ' + pnlClass(pnl);
+            document.getElementById('dailyPnlPct').textContent = `${pnlPct >= 0 ? '+' : ''}${fmt(pnlPct)}%`;
+            document.getElementById('dailyPnlPct').className = 'change ' + pnlClass(pnl);
+        }
+
+        async function updatePositions() {
+            const data = await fetchJSON('/api/positions');
+            const tbody = document.getElementById('positionsTable');
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="neutral">No open positions</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(p => `
+                <tr>
+                    <td><strong>${p.symbol}</strong></td>
+                    <td>${fmt(p.qty)}</td>
+                    <td>${fmtMoney(p.avg_entry)}</td>
+                    <td>${fmtMoney(p.current_price)}</td>
+                    <td class="${pnlClass(p.unrealized_pnl)}">${fmtMoney(p.unrealized_pnl)} (${fmt(p.unrealized_pnl_pct)}%)</td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateSignals() {
+            const data = await fetchJSON('/api/signals');
+            const tbody = document.getElementById('signalsTable');
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="neutral">Waiting for signals...</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(s => `
+                <tr>
+                    <td><strong>${s.symbol}</strong></td>
+                    <td>${signalBadge(s.signal)}</td>
+                    <td class="${pnlClass(s.score)}">${fmt(s.score)}</td>
+                    <td>${fmt(s.confidence * 100, 0)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateRisk() {
+            const data = await fetchJSON('/api/risk');
+            if (!data || data.error) return;
+
+            document.getElementById('winRate').textContent = fmt(data.win_rate, 0) + '%';
+            document.getElementById('totalTrades').textContent = data.total_trades || 0;
+
+            const dd = data.current_drawdown || 0;
+            const ddLimit = data.max_drawdown_limit || 15;
+            document.getElementById('drawdown').textContent = fmt(dd, 1) + '%';
+            document.getElementById('drawdown').className = 'value ' + (dd > ddLimit * 0.7 ? 'negative' : dd > ddLimit * 0.4 ? 'neutral' : 'positive');
+
+            const bar = document.getElementById('drawdownBar');
+            const barPct = Math.min(100, (dd / ddLimit) * 100);
+            bar.style.width = barPct + '%';
+            bar.style.background = barPct > 70 ? 'var(--red)' : barPct > 40 ? 'var(--yellow)' : 'var(--green)';
+        }
+
+        async function updateTrades() {
+            const data = await fetchJSON('/api/trades');
+            const tbody = document.getElementById('tradesTable');
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="neutral">No trades yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.slice(-20).reverse().map(t => `
+                <tr>
+                    <td>${t.timestamp ? new Date(t.timestamp).toLocaleString() : '--'}</td>
+                    <td><strong>${t.symbol}</strong></td>
+                    <td>${t.side}</td>
+                    <td>${fmt(t.qty)}</td>
+                    <td>${fmtMoney(t.exit_price || t.entry_price)}</td>
+                    <td class="${pnlClass(t.pnl)}">${fmtMoney(t.pnl)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function runBacktest() {
+            const btn = document.getElementById('runBacktest');
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+
+            const symbol = document.getElementById('btSymbol').value || 'SPY';
+            const days = parseInt(document.getElementById('btDays').value) || 365;
+
+            try {
+                const res = await fetch('/api/backtest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol, days }),
+                });
+                const data = await res.json();
+
+                if (data.error) {
+                    alert('Backtest error: ' + data.error);
+                    return;
+                }
+
+                // Show metrics
+                document.getElementById('backtestResults').style.display = 'block';
+                document.getElementById('btMetrics').innerHTML = `
+                    <div class="metric-card">
+                        <div class="label">Total Return</div>
+                        <div class="value ${pnlClass(data.total_return_pct)}">${fmt(data.total_return_pct)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="label">Annual Return</div>
+                        <div class="value ${pnlClass(data.annual_return_pct)}">${fmt(data.annual_return_pct)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="label">Sharpe Ratio</div>
+                        <div class="value">${fmt(data.sharpe_ratio)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="label">Max Drawdown</div>
+                        <div class="value negative">${fmt(data.max_drawdown_pct)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="label">Win Rate</div>
+                        <div class="value">${fmt(data.win_rate, 0)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="label">Trades</div>
+                        <div class="value">${data.total_trades}</div>
+                    </div>
+                `;
+
+                // Draw equity curve
+                if (data.equity_curve && data.dates) {
+                    Plotly.newPlot('equityChart', [{
+                        x: data.dates,
+                        y: data.equity_curve,
+                        type: 'scatter',
+                        mode: 'lines',
+                        fill: 'tozeroy',
+                        line: { color: '#58a6ff', width: 2 },
+                        fillcolor: 'rgba(88, 166, 255, 0.1)',
+                    }], {
+                        title: { text: `Equity Curve — ${symbol}`, font: { color: '#e6edf3', size: 14 } },
+                        paper_bgcolor: '#1c2333',
+                        plot_bgcolor: '#1c2333',
+                        xaxis: { color: '#8b949e', gridcolor: '#30363d' },
+                        yaxis: { color: '#8b949e', gridcolor: '#30363d', tickprefix: '$' },
+                        margin: { t: 40, r: 20, b: 40, l: 60 },
+                    }, { responsive: true });
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run Backtest';
+            }
+        }
+
+        // Initial load & refresh loop
+        async function refreshAll() {
+            await Promise.all([
+                updateAccount(),
+                updatePositions(),
+                updateSignals(),
+                updateRisk(),
+                updateTrades(),
+            ]);
+        }
+
+        refreshAll();
+        setInterval(refreshAll, REFRESH_MS);
+    </script>
+</body>
+</html>

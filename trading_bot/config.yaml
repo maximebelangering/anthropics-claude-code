@@ -1,0 +1,121 @@
+# ============================================
+# Trading Bot Configuration - Moderate++ Strategy
+# ============================================
+
+trading:
+  mode: paper  # paper | live
+  timezone: America/New_York
+  market_hours_only: true
+
+# Assets to trade
+watchlist:
+  stocks:
+    - AAPL
+    - MSFT
+    - GOOGL
+    - AMZN
+    - NVDA
+    - META
+    - TSLA
+    - JPM
+    - V
+    - UNH
+  etfs:
+    - SPY
+    - QQQ
+    - IWM
+    - XLF
+    - XLE
+    - ARKK
+    - VTI
+    - GLD
+  crypto:
+    - BTC/USD
+    - ETH/USD
+    - SOL/USD
+
+# Strategy Parameters (Moderate++)
+strategy:
+  name: multi_indicator
+
+  # Signal weights (sum should be ~1.0)
+  weights:
+    macd: 0.25
+    rsi: 0.25
+    bollinger: 0.20
+    ema_crossover: 0.15
+    volume: 0.15
+
+  # Indicator settings
+  indicators:
+    rsi:
+      period: 14
+      overbought: 70
+      oversold: 30
+    macd:
+      fast: 12
+      slow: 26
+      signal: 9
+    bollinger:
+      period: 20
+      std_dev: 2.0
+    ema:
+      fast: 9
+      slow: 21
+    volume:
+      period: 20
+      threshold: 1.5  # volume must be 1.5x average
+
+  # Signal thresholds
+  buy_threshold: 0.60   # composite score > 0.60 to buy
+  sell_threshold: -0.40  # composite score < -0.40 to sell
+
+# Risk Management
+risk:
+  max_position_pct: 0.08       # max 8% of portfolio per position
+  max_portfolio_risk_pct: 0.025 # max 2.5% risk per trade
+  max_concurrent_positions: 10
+  max_daily_loss_pct: 0.05     # stop trading if daily loss > 5%
+  max_drawdown_pct: 0.15       # stop trading if drawdown > 15%
+
+  stop_loss:
+    type: atr  # fixed | atr | trailing
+    atr_multiplier: 2.0
+    trailing_pct: 0.03  # 3% trailing stop
+
+  take_profit:
+    type: atr
+    atr_multiplier: 3.0  # 1.5:1 reward/risk ratio
+    partial_exit_pct: 0.50  # sell 50% at first target
+    partial_exit_multiplier: 2.0  # first target at 2x ATR
+
+# Backtesting
+backtesting:
+  start_date: "2024-01-01"
+  end_date: "2025-12-31"
+  initial_capital: 100000
+  commission: 0.0  # Alpaca is commission-free
+  slippage_pct: 0.001  # 0.1% slippage estimate
+
+# Notifications
+notifications:
+  telegram:
+    enabled: true
+    on_trade: true
+    on_daily_summary: true
+    on_error: true
+    on_drawdown_warning: true
+
+# Dashboard
+dashboard:
+  enabled: true
+  host: "0.0.0.0"
+  port: 5000
+  refresh_interval: 30  # seconds
+
+# Logging
+logging:
+  level: INFO
+  file: logs/trading_bot.log
+  max_size_mb: 50
+  backup_count: 5
